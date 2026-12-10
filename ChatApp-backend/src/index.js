@@ -16,7 +16,7 @@ import { app, server } from "./lib/socket.js";
 dotenv.config();
 
 
-const PORT = process.env.PORT;
+const PORT = process.env.PORT || 5001;
 const __dirname = path.resolve();
 
 app.use(express.json({ limit: "50mb" }));
@@ -47,7 +47,15 @@ if (process.env.NODE_ENV === "production") {
     });
 }
 
-server.listen(PORT, () => {
-    console.log('server is running on port:' + PORT)
-    connectDB();
-})
+const startServer = async () => {
+    try {
+        await connectDB();
+        server.listen(PORT, () => {
+            console.log("server is running on port:" + PORT);
+        });
+    } catch (error) {
+        process.exit(1);
+    }
+};
+
+startServer();
